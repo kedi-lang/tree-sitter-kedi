@@ -96,6 +96,7 @@ module.exports = grammar({
         $.agent_directive,
         $.adapter_directive,
         $.model_directive,
+        $.fallback_directive,
         $.effort_directive,
         $.approval_directive,
         $.hooks_directive,
@@ -275,6 +276,7 @@ module.exports = grammar({
         $.agent_directive,
         $.adapter_directive,
         $.model_directive,
+        $.fallback_directive,
         $.effort_directive,
         $.approval_directive,
         $.hooks_directive,
@@ -884,6 +886,20 @@ module.exports = grammar({
 
     _model_plain_value: ($) => token(/[^\n`]+/),
 
+    fallback_directive: ($) =>
+      choice(
+        seq(">", "fallback", ":", field("value", choice($.inline_python_expr, $.directive_value)), $._newline),
+        seq(">", "fallback", ":", $._newline, field("body", $.fallback_body)),
+      ),
+
+    fallback_body: ($) =>
+      seq($._indent, repeat1(choice($.fallback_entry, $._newline)), $._dedent),
+
+    fallback_entry: ($) =>
+      seq(field("value", choice($.inline_python_expr, $.directive_value)), $._newline),
+
+    directive_value: (_) => token(/[^ \t\r\n`#][^\n`#]*/),
+
     agent_directive: ($) =>
       choice(
         seq(
@@ -1278,7 +1294,7 @@ module.exports = grammar({
     profile_body: ($) =>
       seq(
         $._indent,
-        repeat1(choice($.profile_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.effort_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $._newline)),
+        repeat1(choice($.profile_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $._newline)),
         $._dedent,
       ),
 
@@ -1291,7 +1307,7 @@ module.exports = grammar({
     capability_body: ($) =>
       seq(
         $._indent,
-        repeat1(choice($.capability_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.effort_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $.defer_directive, $._newline)),
+        repeat1(choice($.capability_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $.defer_directive, $._newline)),
         $._dedent,
       ),
 

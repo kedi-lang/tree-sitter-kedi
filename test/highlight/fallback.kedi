@@ -1,0 +1,19 @@
+> model: openai:primary
+# ^ keyword
+
+> fallback: openai:backup
+# ^ keyword
+
+> fallback: `backup`
+# ^ keyword
+
+> fallback:
+# ^ keyword
+  openai:first
+  # ^ string
+  `choose_model()`
+
+> profile: resilient:
+  > if: `ready`:
+    > fallback: openai:backup
+    # ^ keyword

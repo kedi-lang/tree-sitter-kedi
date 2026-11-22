@@ -64,6 +64,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "fallback_directive"
+        },
+        {
+          "type": "SYMBOL",
           "name": "effort_directive"
         },
         {
@@ -906,6 +910,10 @@
         {
           "type": "SYMBOL",
           "name": "model_directive"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "fallback_directive"
         },
         {
           "type": "SYMBOL",
@@ -3347,6 +3355,140 @@
         "value": "[^\\n`]+"
       }
     },
+    "fallback_directive": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ">"
+            },
+            {
+              "type": "STRING",
+              "value": "fallback"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "inline_python_expr"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "directive_value"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_newline"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ">"
+            },
+            {
+              "type": "STRING",
+              "value": "fallback"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_newline"
+            },
+            {
+              "type": "FIELD",
+              "name": "body",
+              "content": {
+                "type": "SYMBOL",
+                "name": "fallback_body"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "fallback_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_indent"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "fallback_entry"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_newline"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_dedent"
+        }
+      ]
+    },
+    "fallback_entry": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "inline_python_expr"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "directive_value"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_newline"
+        }
+      ]
+    },
+    "directive_value": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^ \\t\\r\\n`#][^\\n`#]*"
+      }
+    },
     "agent_directive": {
       "type": "CHOICE",
       "members": [
@@ -5493,6 +5635,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "fallback_directive"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "effort_directive"
               },
               {
@@ -5640,6 +5786,10 @@
               {
                 "type": "SYMBOL",
                 "name": "model_directive"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "fallback_directive"
               },
               {
                 "type": "SYMBOL",

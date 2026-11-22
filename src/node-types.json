@@ -98,6 +98,10 @@
         "named": true
       },
       {
+        "type": "fallback_directive",
+        "named": true
+      },
+      {
         "type": "history_directive",
         "named": true
       },
@@ -273,6 +277,10 @@
       },
       {
         "type": "evolve_directive",
+        "named": true
+      },
+      {
+        "type": "fallback_directive",
         "named": true
       },
       {
@@ -986,6 +994,10 @@
           "named": true
         },
         {
+          "type": "fallback_directive",
+          "named": true
+        },
+        {
           "type": "history_directive",
           "named": true
         },
@@ -1519,6 +1531,71 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "fallback_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "fallback_entry",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "fallback_directive",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "fallback_body",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "directive_value",
+            "named": true
+          },
+          {
+            "type": "inline_python_expr",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "fallback_entry",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "directive_value",
+            "named": true
+          },
+          {
+            "type": "inline_python_expr",
             "named": true
           }
         ]
@@ -2379,6 +2456,10 @@
         },
         {
           "type": "effort_directive",
+          "named": true
+        },
+        {
+          "type": "fallback_directive",
           "named": true
         },
         {
@@ -4128,6 +4209,10 @@
     "named": false
   },
   {
+    "type": "directive_value",
+    "named": true
+  },
+  {
     "type": "effort",
     "named": false
   },
@@ -4141,6 +4226,10 @@
   },
   {
     "type": "export",
+    "named": false
+  },
+  {
+    "type": "fallback",
     "named": false
   },
   {
