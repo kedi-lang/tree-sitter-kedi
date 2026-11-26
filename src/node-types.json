@@ -2186,6 +2186,78 @@
     }
   },
   {
+    "type": "package_adapter",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "package_adapter_fields",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "package_adapter_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "package_adapter",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "package_adapter_fields",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "package_field",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "package_adapters",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "package_adapter_body",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "package_body",
     "named": true,
     "fields": {},
@@ -2193,6 +2265,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "package_adapters",
+          "named": true
+        },
         {
           "type": "package_field",
           "named": true
@@ -4154,6 +4230,10 @@
   {
     "type": "adapter_plain_value",
     "named": true
+  },
+  {
+    "type": "adapters",
+    "named": false
   },
   {
     "type": "agent",

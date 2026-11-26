@@ -155,7 +155,9 @@ module.exports = grammar({
     package_body: ($) =>
       seq(
         $._indent,
-        repeat1(choice($.package_field, $.package_python_dependencies, $._newline)),
+        repeat1(
+          choice($.package_field, $.package_python_dependencies, $.package_adapters, $._newline),
+        ),
         $._dedent,
       ),
 
@@ -188,6 +190,24 @@ module.exports = grammar({
         field("value", alias($._package_dependency_value, $.package_dependency_value)),
         $._newline,
       ),
+
+    // `adapters:` names the adapters a package exposes to the modules that import it.
+    package_adapters: ($) =>
+      seq("adapters", ":", $._newline, field("body", $.package_adapter_body)),
+
+    package_adapter_body: ($) =>
+      seq($._indent, repeat1(choice($.package_adapter, $._newline)), $._dedent),
+
+    package_adapter: ($) =>
+      seq(
+        field("name", $.identifier),
+        ":",
+        $._newline,
+        field("body", $.package_adapter_fields),
+      ),
+
+    package_adapter_fields: ($) =>
+      seq($._indent, repeat1(choice($.package_field, $._newline)), $._dedent),
 
     _package_plain_value: ($) => token(/[^\r\n#]+/),
 

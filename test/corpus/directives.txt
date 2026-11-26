@@ -45,6 +45,54 @@ Package manifest
             value: (package_dependency_value)))))))
 
 ==================
+Package manifest with adapters
+==================
+
+> package: pi:
+  version: 0.1.0
+  source: src/pi
+  adapters:
+    pi:
+      kind: agent
+      command: node bridge.mjs
+    pi_local:
+      kind: adapter
+      class: kedi_pi:LocalAdapter
+
+---
+
+(source_file
+  (package_directive
+    name: (identifier)
+    body: (package_body
+      (package_field
+        name: (identifier)
+        value: (package_plain_value))
+      (package_field
+        name: (identifier)
+        value: (package_plain_value))
+      (package_adapters
+        body: (package_adapter_body
+          (package_adapter
+            name: (identifier)
+            body: (package_adapter_fields
+              (package_field
+                name: (identifier)
+                value: (package_plain_value))
+              (package_field
+                name: (identifier)
+                value: (package_plain_value))))
+          (package_adapter
+            name: (identifier)
+            body: (package_adapter_fields
+              (package_field
+                name: (identifier)
+                value: (package_plain_value))
+              (package_field
+                name: (identifier)
+                value: (package_plain_value)))))))))
+
+==================
 Submodule and selective import
 ==================
 
