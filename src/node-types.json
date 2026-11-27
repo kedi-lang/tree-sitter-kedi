@@ -2274,6 +2274,10 @@
           "named": true
         },
         {
+          "type": "package_kedi_dependencies",
+          "named": true
+        },
+        {
           "type": "package_python_dependencies",
           "named": true
         }
@@ -2362,6 +2366,22 @@
         "types": [
           {
             "type": "package_plain_value",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "package_kedi_dependencies",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "package_dependency_body",
             "named": true
           }
         ]
@@ -4346,6 +4366,10 @@
   },
   {
     "type": "interrupt",
+    "named": false
+  },
+  {
+    "type": "kedi_dependencies",
     "named": false
   },
   {

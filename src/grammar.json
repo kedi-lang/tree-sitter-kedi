@@ -275,6 +275,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "package_kedi_dependencies"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "package_adapters"
               },
               {
@@ -342,6 +346,31 @@
         {
           "type": "STRING",
           "value": "python_dependencies"
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_newline"
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "package_dependency_body"
+          }
+        }
+      ]
+    },
+    "package_kedi_dependencies": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "kedi_dependencies"
         },
         {
           "type": "STRING",

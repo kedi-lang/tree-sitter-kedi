@@ -45,6 +45,36 @@ Package manifest
             value: (package_dependency_value)))))))
 
 ==================
+Package manifest with Kedi dependencies
+==================
+
+> package: release_tools:
+  version: 1.0.0
+  source: src/release_tools
+  kedi_dependencies:
+    hermes>=0.1
+    kedi_http
+
+---
+
+(source_file
+  (package_directive
+    name: (identifier)
+    body: (package_body
+      (package_field
+        name: (identifier)
+        value: (package_plain_value))
+      (package_field
+        name: (identifier)
+        value: (package_plain_value))
+      (package_kedi_dependencies
+        body: (package_dependency_body
+          (package_dependency
+            value: (package_dependency_value))
+          (package_dependency
+            value: (package_dependency_value)))))))
+
+==================
 Package manifest with adapters
 ==================
 

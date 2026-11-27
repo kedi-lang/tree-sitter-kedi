@@ -156,7 +156,13 @@ module.exports = grammar({
       seq(
         $._indent,
         repeat1(
-          choice($.package_field, $.package_python_dependencies, $.package_adapters, $._newline),
+          choice(
+            $.package_field,
+            $.package_python_dependencies,
+            $.package_kedi_dependencies,
+            $.package_adapters,
+            $._newline,
+          ),
         ),
         $._dedent,
       ),
@@ -173,6 +179,14 @@ module.exports = grammar({
     package_python_dependencies: ($) =>
       seq(
         "python_dependencies",
+        ":",
+        $._newline,
+        field("body", $.package_dependency_body),
+      ),
+
+    package_kedi_dependencies: ($) =>
+      seq(
+        "kedi_dependencies",
         ":",
         $._newline,
         field("body", $.package_dependency_body),
