@@ -2278,6 +2278,10 @@
           "named": true
         },
         {
+          "type": "package_models",
+          "named": true
+        },
+        {
           "type": "package_python_dependencies",
           "named": true
         }
@@ -2382,6 +2386,22 @@
         "types": [
           {
             "type": "package_dependency_body",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "package_models",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "package_adapter_body",
             "named": true
           }
         ]
@@ -4403,6 +4423,10 @@
   },
   {
     "type": "model",
+    "named": false
+  },
+  {
+    "type": "models",
     "named": false
   },
   {

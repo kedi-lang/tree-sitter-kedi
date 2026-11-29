@@ -283,6 +283,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "package_models"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "_newline"
               }
             ]
@@ -550,6 +554,31 @@
         {
           "type": "SYMBOL",
           "name": "_dedent"
+        }
+      ]
+    },
+    "package_models": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "models"
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_newline"
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "package_adapter_body"
+          }
         }
       ]
     },

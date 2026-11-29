@@ -161,6 +161,7 @@ module.exports = grammar({
             $.package_python_dependencies,
             $.package_kedi_dependencies,
             $.package_adapters,
+            $.package_models,
             $._newline,
           ),
         ),
@@ -222,6 +223,11 @@ module.exports = grammar({
 
     package_adapter_fields: ($) =>
       seq($._indent, repeat1(choice($.package_field, $._newline)), $._dedent),
+
+    // `models:` names the model prefixes a package exposes, with a model class per framework
+    // adapter, to the modules that import it.
+    package_models: ($) =>
+      seq("models", ":", $._newline, field("body", $.package_adapter_body)),
 
     _package_plain_value: ($) => token(/[^\r\n#]+/),
 

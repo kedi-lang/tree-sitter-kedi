@@ -123,6 +123,38 @@ Package manifest with adapters
                 value: (package_plain_value)))))))))
 
 ==================
+Package manifest with models
+==================
+
+> package: fal:
+  version: 0.1.0
+  models:
+    fal:
+      pydantic: kedi_fal:FalImageModel
+      langchain: kedi_fal:ChatFal
+
+---
+
+(source_file
+  (package_directive
+    name: (identifier)
+    body: (package_body
+      (package_field
+        name: (identifier)
+        value: (package_plain_value))
+      (package_models
+        body: (package_adapter_body
+          (package_adapter
+            name: (identifier)
+            body: (package_adapter_fields
+              (package_field
+                name: (identifier)
+                value: (package_plain_value))
+              (package_field
+                name: (identifier)
+                value: (package_plain_value)))))))))
+
+==================
 Submodule and selective import
 ==================
 
