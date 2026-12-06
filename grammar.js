@@ -502,10 +502,17 @@ module.exports = grammar({
         seq(
           "[",
           field("name", $.identifier),
-          optional(seq(":", field("type", $.type_expr))),
+          optional(choice(seq(":", field("type", $.type_expr)), $._tool_sources)),
           "]",
         ),
       ),
+
+    // `[weather @get_weather]`, `[answer @get_weather | @get_time]`: the capture is filled by
+    // the result of the tool the model calls (#172). `@` is attached to the name.
+    _tool_sources: ($) =>
+      seq(field("tool", $.tool_reference), repeat(seq("|", field("tool", $.tool_reference)))),
+
+    tool_reference: (_) => token(/@[A-Za-z_][A-Za-z0-9_]*/),
 
     show_stmt: ($) =>
       seq(
@@ -853,7 +860,7 @@ module.exports = grammar({
       seq(
         "[",
         field("name", $.identifier),
-        optional(seq(":", field("type", $.type_expr))),
+        optional(choice(seq(":", field("type", $.type_expr)), $._tool_sources)),
         "]",
       ),
 
