@@ -916,3 +916,22 @@ Evolve group at top level with control flow
               (output_segment
                 (identifier))
               (text_segment))))))))
+
+==================
+Retries directive at top level and in a profile
+==================
+
+> retries: 2
+> profile: careful:
+    > retries: 0
+
+---
+
+(source_file
+  (retries_directive
+    value: (non_negative_integer))
+  (profile_directive
+    name: (identifier)
+    body: (profile_body
+      (retries_directive
+        value: (non_negative_integer)))))

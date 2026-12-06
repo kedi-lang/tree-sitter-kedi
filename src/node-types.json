@@ -154,6 +154,10 @@
         "named": true
       },
       {
+        "type": "retries_directive",
+        "named": true
+      },
+      {
         "type": "return_block_stmt",
         "named": true
       },
@@ -345,6 +349,10 @@
       },
       {
         "type": "requires_directive",
+        "named": true
+      },
+      {
+        "type": "retries_directive",
         "named": true
       },
       {
@@ -1027,6 +1035,10 @@
         },
         {
           "type": "requires_directive",
+          "named": true
+        },
+        {
+          "type": "retries_directive",
           "named": true
         },
         {
@@ -2615,6 +2627,10 @@
           "named": true
         },
         {
+          "type": "retries_directive",
+          "named": true
+        },
+        {
           "type": "settings_directive",
           "named": true
         },
@@ -2868,6 +2884,22 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "retries_directive",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "non_negative_integer",
             "named": true
           }
         ]
@@ -4430,6 +4462,10 @@
     "named": false
   },
   {
+    "type": "non_negative_integer",
+    "named": true
+  },
+  {
     "type": "optimize",
     "named": false
   },
@@ -4463,6 +4499,10 @@
   },
   {
     "type": "requires",
+    "named": false
+  },
+  {
+    "type": "retries",
     "named": false
   },
   {

@@ -104,6 +104,7 @@ module.exports = grammar({
         $.model_directive,
         $.fallback_directive,
         $.effort_directive,
+        $.retries_directive,
         $.approval_directive,
         $.hooks_directive,
         $.history_directive,
@@ -324,6 +325,7 @@ module.exports = grammar({
         $.model_directive,
         $.fallback_directive,
         $.effort_directive,
+        $.retries_directive,
         $.approval_directive,
         $.hooks_directive,
         $.history_directive,
@@ -1350,7 +1352,7 @@ module.exports = grammar({
     profile_body: ($) =>
       seq(
         $._indent,
-        repeat1(choice($.profile_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $._newline)),
+        repeat1(choice($.profile_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.retries_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $._newline)),
         $._dedent,
       ),
 
@@ -1363,7 +1365,7 @@ module.exports = grammar({
     capability_body: ($) =>
       seq(
         $._indent,
-        repeat1(choice($.capability_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $.defer_directive, $._newline)),
+        repeat1(choice($.capability_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.retries_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $.defer_directive, $._newline)),
         $._dedent,
       ),
 
@@ -1396,6 +1398,11 @@ module.exports = grammar({
     max_agents_directive: ($) =>
       seq(">", "max_agents", ":", field("value", $.positive_integer), $._newline),
 
+    // `> retries: n`: how many times a call's invalid answer is sent back with the validation
+    // error and asked again (#172). Zero, the default, sends nothing again.
+    retries_directive: ($) =>
+      seq(">", "retries", ":", field("value", $.non_negative_integer), $._newline),
+
     workflow_directive: ($) =>
       choice(
         seq(">", "workflow", ":", field("value", $.identifier), $._newline),
@@ -1424,6 +1431,7 @@ module.exports = grammar({
     workflow_tool_name: ($) => seq(field("name", $.identifier), $._newline),
 
     positive_integer: (_) => /[1-9][0-9]*/,
+    non_negative_integer: (_) => /0|[1-9][0-9]*/,
 
     use_directive: ($) =>
       choice(
