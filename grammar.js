@@ -465,12 +465,17 @@ module.exports = grammar({
     // ============================================================
     // Variable initialization, assignment & return
     // ============================================================
+    // `[a] = hello` after a `>>` block could also read as a continuation line with a plain `=`
+    // (#340); the initialization wins.
     variable_init_stmt: ($) =>
-      seq(
-        $.binding_target,
-        "=",
-        field("rhs", choice($.inline_python_expr, $.template_expr)),
-        $._newline,
+      prec.dynamic(
+        1,
+        seq(
+          $.binding_target,
+          "=",
+          field("rhs", choice($.inline_python_expr, $.template_expr)),
+          $._newline,
+        ),
       ),
 
     assignment_stmt: ($) =>
