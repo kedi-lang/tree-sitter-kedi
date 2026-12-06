@@ -720,7 +720,7 @@ module.exports = grammar({
         repeat(
           seq(
             repeat($.template_blank_line),
-            field("continuation", $.template_prompt_expr),
+            field("continuation", alias($._continuation_prompt_expr, $.template_prompt_expr)),
             $._newline,
           ),
         ),
@@ -731,7 +731,8 @@ module.exports = grammar({
     // still distinguishing it from statement indentation and comments.
     template_blank_line: ($) => $._newline,
 
-    template_line: ($) => seq($.template_expr, $._newline),
+    // A bare template line starts a line, where `=`, `~` and `@` start a statement.
+    template_line: ($) => seq(alias($._line_template_expr, $.template_expr), $._newline),
 
     // In an initialization, assignment, or return a sole `python` expression remains a
     // native value. Bare expressions therefore enter a regular template
@@ -739,41 +740,53 @@ module.exports = grammar({
     // unambiguous prompt introducer and use template_prompt_expr instead.
     template_expr: ($) =>
       choice(
-        repeat1(
-          choice(
-            $.reference_segment,
-            $.input_segment,
-            $.call_segment,
-            $.python_expr_segment,
-            $.output_segment,
-            $.text_segment,
-          ),
-        ),
+        repeat1(choice($._template_text_segment, $.plain_mark)),
         seq(
-          repeat1(
-            choice(
-              $.reference_segment,
-              $.input_segment,
-              $.call_segment,
-              $.python_expr_segment,
-              $.output_segment,
-              $.text_segment,
-            ),
-          ),
+          repeat1(choice($._template_text_segment, $.plain_mark)),
           $.inline_python_expr,
-          repeat($._segment),
+          repeat(choice($._segment, $.plain_mark)),
         ),
-        seq($.inline_python_expr, repeat1($._segment)),
+        seq($.inline_python_expr, repeat1(choice($._segment, $.plain_mark))),
       ),
 
-    template_prompt_expr: ($) => repeat1($._segment),
+    _line_template_expr: ($) =>
+      choice(
+        seq($._template_text_segment, repeat(choice($._template_text_segment, $.plain_mark))),
+        seq(
+          $._template_text_segment,
+          repeat(choice($._template_text_segment, $.plain_mark)),
+          $.inline_python_expr,
+          repeat(choice($._segment, $.plain_mark)),
+        ),
+        seq($.inline_python_expr, repeat1(choice($._segment, $.plain_mark))),
+      ),
+
+    _template_text_segment: ($) =>
+      choice(
+        $.reference_segment,
+        $.input_segment,
+        $.call_segment,
+        $.python_expr_segment,
+        $.output_segment,
+        $.text_segment,
+      ),
+
+    // After `>>` or `<<` the text cannot start a statement, so `=`, `~` and `@` are plain text
+    // there too (#340). At a line start (a continuation or a bare template line) they start a
+    // return, a type or a procedure, so a plain one comes after the first segment.
+    template_prompt_expr: ($) => repeat1(choice($._segment, $.plain_mark)),
+
+    _continuation_prompt_expr: ($) => seq($._segment, repeat(choice($._segment, $.plain_mark))),
+
+    // `=`, `~` or `@` where the text scanner stops for a statement start that is not one.
+    plain_mark: (_) => choice("=", "~", "@"),
 
     // Claim conditions share Kedi's native template vocabulary, except
     // bare inline Python. Dynamic Python values must use `<`expr`>` so
     // their position in the rendered claim is explicit. Output segments
     // remain parseable here so the AST layer can report the precise
     // K-CONDITION-OUTPUT diagnostic instead of a generic ERROR.
-    condition_template_expr: ($) => repeat1($._condition_segment),
+    condition_template_expr: ($) => repeat1(choice($._condition_segment, $.plain_mark)),
 
     _condition_segment: ($) =>
       choice(

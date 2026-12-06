@@ -557,3 +557,48 @@ A detached tool reference is an error
 >> The forecast is [weather @ get_weather].
 
 ---
+
+==================
+Plain = ~ @ in template text
+==================
+
+>> ~5 items <a> = <b> [x]
+[y] << = b
+@p():
+  <a> = b
+  [c] = d
+
+---
+
+(source_file
+  (template_block_stmt
+    head: (template_prompt_expr
+      (plain_mark)
+      (text_segment)
+      (input_segment
+        name: (identifier))
+      (plain_mark)
+      (input_segment
+        name: (identifier))
+      (output_segment
+        name: (identifier))))
+  (raw_invoke_stmt
+    target: (binding_target
+      name: (identifier))
+    prompt: (template_prompt_expr
+      (plain_mark)
+      (text_segment)))
+  (procedure_def
+    name: (identifier)
+    body: (block
+      (template_line
+        (template_expr
+          (input_segment
+            name: (identifier))
+          (plain_mark)
+          (text_segment)))
+      (variable_init_stmt
+        (binding_target
+          name: (identifier))
+        rhs: (template_expr
+          (text_segment))))))

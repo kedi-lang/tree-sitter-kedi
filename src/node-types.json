@@ -1320,6 +1320,10 @@
           "named": true
         },
         {
+          "type": "plain_mark",
+          "named": true
+        },
+        {
           "type": "python_expr_segment",
           "named": true
         },
@@ -2513,6 +2517,11 @@
     }
   },
   {
+    "type": "plain_mark",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "procedure_def",
     "named": true,
     "fields": {
@@ -3497,6 +3506,10 @@
         {
           "type": "_segment",
           "named": true
+        },
+        {
+          "type": "plain_mark",
+          "named": true
         }
       ]
     }
@@ -3526,6 +3539,10 @@
       "types": [
         {
           "type": "_segment",
+          "named": true
+        },
+        {
+          "type": "plain_mark",
           "named": true
         }
       ]
