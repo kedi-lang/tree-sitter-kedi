@@ -869,6 +869,7 @@ module.exports = grammar({
           $.call_segment,
           $.python_expr_segment,
           $.text_in_call_segment,
+          $.plain_mark,
         ),
       ),
 
@@ -1294,7 +1295,8 @@ module.exports = grammar({
 
     system_line: ($) => seq(field("line", $.system_expr), $._newline),
 
-    system_expr: ($) => repeat1($._system_segment),
+    // An instruction line never starts a statement, so `=`, `~` and `@` are plain anywhere (#340).
+    system_expr: ($) => repeat1(choice($._system_segment, $.plain_mark)),
 
     _system_segment: ($) => choice($.system_angle_segment, $.text_segment),
 

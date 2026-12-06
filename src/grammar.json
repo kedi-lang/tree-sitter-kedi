@@ -3475,6 +3475,10 @@
           {
             "type": "SYMBOL",
             "name": "text_in_call_segment"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "plain_mark"
           }
         ]
       }
@@ -5616,8 +5620,17 @@
     "system_expr": {
       "type": "REPEAT1",
       "content": {
-        "type": "SYMBOL",
-        "name": "_system_segment"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_system_segment"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "plain_mark"
+          }
+        ]
       }
     },
     "_system_segment": {

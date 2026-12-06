@@ -3264,6 +3264,10 @@
       "required": true,
       "types": [
         {
+          "type": "plain_mark",
+          "named": true
+        },
+        {
           "type": "system_angle_segment",
           "named": true
         },
@@ -3437,6 +3441,10 @@
         },
         {
           "type": "output_segment",
+          "named": true
+        },
+        {
+          "type": "plain_mark",
           "named": true
         },
         {

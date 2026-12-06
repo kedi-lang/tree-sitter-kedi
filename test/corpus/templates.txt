@@ -602,3 +602,30 @@ Plain = ~ @ in template text
           name: (identifier))
         rhs: (template_expr
           (text_segment))))))
+
+==================
+Plain = in call arguments and instruction lines
+==================
+
+= <f(<a> = b)>
+> instructions: <a> = b
+
+---
+
+(source_file
+  (return_stmt
+    value: (template_expr
+      (call_segment
+        name: (identifier)
+        args: (call_arg_list
+          (call_arg
+            (template_arg
+              (input_segment
+                name: (identifier))
+              (plain_mark)
+              (text_in_call_segment)))))))
+  (system_directive
+    head: (system_expr
+      (system_angle_segment)
+      (plain_mark)
+      (text_segment))))
