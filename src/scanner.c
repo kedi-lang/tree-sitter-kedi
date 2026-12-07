@@ -263,7 +263,17 @@ typedef enum {
     TEXT_SCAN_NONE,
     TEXT_SCAN_TEXT,
     TEXT_SCAN_BLANK_LINE,
+    // No token, and the lexer moved past a `<` or `>` to look at the next
+    // character: the caller must return false at once, running no other scan.
+    TEXT_SCAN_PEEKED,
 } TextScanResult;
+
+// After `<` or `>`: whether the pair starts an arrow or comparison, which is
+// plain text (#340): `<-`, `<->`, `<=`, `<=>` and `>=`. A substitution starts
+// with `<` and a name, a `<` or a backtick, so `<-` and `<=` never start one.
+static inline bool starts_plain_angle(int32_t angle, int32_t next) {
+    return angle == '<' ? (next == '-' || next == '=') : next == '=';
+}
 
 // Scan a TEXT or TEXT_IN_CALL token. A whitespace-only physical line is
 // reported separately so the caller can emit the `_newline` token that keeps
@@ -286,9 +296,9 @@ static TextScanResult scan_text_run(
     TSLexer *lexer,
     bool in_call,
     bool condition_mode,
-    bool newline_valid
+    bool newline_valid,
+    bool seen_text
 ) {
-    bool seen_text = false;
     for (;;) {
         int32_t c = lexer->lookahead;
         if (c == 0 && is_eof(lexer)) break;
@@ -304,6 +314,20 @@ static TextScanResult scan_text_run(
             }
             break;
         }
+        if (c == '<' || c == '>') {
+            // Look at the next character; the token ends here unless the
+            // pair is an arrow or a comparison.
+            lexer->mark_end(lexer);
+            advance(lexer);
+            if (!starts_plain_angle(c, lexer->lookahead)) {
+                return seen_text ? TEXT_SCAN_TEXT : TEXT_SCAN_PEEKED;
+            }
+            advance(lexer);
+            if (c == '<' && lexer->lookahead == '>') advance(lexer);  // `<->`, `<=>`
+            seen_text = true;
+            continue;
+        }
+
         if (is_unconditional_text_stop(c)) break;
 
         if (condition_mode && c == ':') {
@@ -344,6 +368,14 @@ static TextScanResult scan_text_run(
         if (c == '@' || c == '~' || c == '=') {
             if (!seen_text) return TEXT_SCAN_NONE;
             advance(lexer);
+            if (c == '=' && lexer->lookahead == '>') advance(lexer);  // `=>`
+            seen_text = true;
+            continue;
+        }
+
+        if (c == '-') {
+            advance(lexer);
+            if (lexer->lookahead == '>') advance(lexer);  // `->`
             seen_text = true;
             continue;
         }
@@ -410,27 +442,35 @@ static TextScanResult scan_text_run(
     return seen_text ? TEXT_SCAN_TEXT : TEXT_SCAN_NONE;
 }
 
-static bool scan_system_angle_segment(TSLexer *lexer) {
+typedef enum {
+    SYSTEM_ANGLE_NONE,
+    SYSTEM_ANGLE_SEGMENT,
+    // `<-` or `<=`: plain text, and the lexer is past the `<`.
+    SYSTEM_ANGLE_PLAIN,
+} SystemAngleResult;
+
+static SystemAngleResult scan_system_angle_segment(TSLexer *lexer) {
     while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
         lexer->advance(lexer, /*skip=*/true);
     }
-    if (lexer->lookahead != '<') return false;
+    if (lexer->lookahead != '<') return SYSTEM_ANGLE_NONE;
     advance(lexer);
+    if (starts_plain_angle('<', lexer->lookahead)) return SYSTEM_ANGLE_PLAIN;
     bool saw_body = false;
     while (!is_eof(lexer) && lexer->lookahead != '\n') {
         if (lexer->lookahead == '>') {
             advance(lexer);
             lexer->mark_end(lexer);
-            return true;
+            return SYSTEM_ANGLE_SEGMENT;
         }
         saw_body = true;
         advance(lexer);
     }
     if (saw_body) {
         lexer->mark_end(lexer);
-        return true;
+        return SYSTEM_ANGLE_SEGMENT;
     }
-    return false;
+    return SYSTEM_ANGLE_NONE;
 }
 
 // Scan the body of a fenced Python block.
@@ -713,8 +753,19 @@ bool tree_sitter_kedi_external_scanner_scan(void *payload, TSLexer *lexer, const
     //    `<name>` substitutions plus the special literal `<``>` marker.
     //    The CST walker validates which form was used.
     if (valid_symbols[KEDI_SYSTEM_ANGLE_SEGMENT]) {
-        if (scan_system_angle_segment(lexer)) {
+        SystemAngleResult angle = scan_system_angle_segment(lexer);
+        if (angle == SYSTEM_ANGLE_SEGMENT) {
             lexer->result_symbol = KEDI_SYSTEM_ANGLE_SEGMENT;
+            return true;
+        }
+        if (angle == SYSTEM_ANGLE_PLAIN) {
+            // An arrow or comparison opens a text run (#340): finish it here,
+            // since the lexer is already past its `<`.
+            if (!valid_symbols[KEDI_TEXT]) return false;
+            advance(lexer);
+            if (lexer->lookahead == '>') advance(lexer);  // `<->`, `<=>`
+            scan_text_run(lexer, false, false, false, true);
+            lexer->result_symbol = KEDI_TEXT;
             return true;
         }
     }
@@ -735,8 +786,10 @@ bool tree_sitter_kedi_external_scanner_scan(void *payload, TSLexer *lexer, const
             lexer,
             call_mode,
             condition_mode,
-            valid_symbols[KEDI_NEWLINE]
+            valid_symbols[KEDI_NEWLINE],
+            false
         );
+        if (text_result == TEXT_SCAN_PEEKED) return false;
         if (text_result == TEXT_SCAN_BLANK_LINE) {
             bool is_blank_line = false;
             uint32_t new_col = skip_leading_ws(lexer, &is_blank_line);

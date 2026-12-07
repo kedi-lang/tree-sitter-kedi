@@ -783,8 +783,9 @@ module.exports = grammar({
 
     _continuation_prompt_expr: ($) => seq($._segment, repeat(choice($._segment, $.plain_mark))),
 
-    // `=`, `~` or `@` where the text scanner stops for a statement start that is not one.
-    plain_mark: (_) => choice("=", "~", "@"),
+    // `=`, `~` or `@` where the text scanner stops for a statement start that is not one, and
+    // `=>` there (#340): the scanner reads the other arrows and comparisons as text itself.
+    plain_mark: (_) => choice("=", "~", "@", "=>"),
 
     // Claim conditions share Kedi's native template vocabulary, except
     // bare inline Python. Dynamic Python values must use `<`expr`>` so

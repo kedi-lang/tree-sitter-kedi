@@ -1,0 +1,59 @@
+==================
+Arrows and comparisons are plain text (kedi#340)
+==================
+
+>> Plan: fetch -> parse, a <= b, a >= b, a <- b, a <-> b, a <=> b
+>> Map <x> => <y>
+>> Read <x>->[y]
+> if: <a> >= 3
+  > show: yes
+> instructions: map a -> b and a <- b
+
+---
+
+(source_file
+  (template_block_stmt
+    head: (template_prompt_expr
+      (text_segment)))
+  (template_block_stmt
+    head: (template_prompt_expr
+      (text_segment)
+      (input_segment
+        name: (identifier))
+      (plain_mark)
+      (input_segment
+        name: (identifier))))
+  (template_block_stmt
+    head: (template_prompt_expr
+      (text_segment)
+      (input_segment
+        name: (identifier))
+      (text_segment)
+      (output_segment
+        name: (identifier))))
+  (if_stmt
+    condition: (condition_template_expr
+      (input_segment
+        name: (identifier))
+      (condition_text_segment))
+    consequence: (block
+      (show_stmt
+        value: (template_expr
+          (text_segment)))))
+  (system_directive
+    head: (system_expr
+      (text_segment))))
+
+==================
+A lone angle bracket next to an arrow is still an error (kedi#340)
+==================
+
+>> Typo <-name> here
+
+---
+
+(source_file
+  (template_block_stmt
+    head: (template_prompt_expr
+      (text_segment))
+    (ERROR)))
