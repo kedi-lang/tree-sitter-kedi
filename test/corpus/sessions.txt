@@ -1,0 +1,82 @@
+==================
+Session, input, events and close
+==================
+
+> session [call]: receptionist:
+  >> Greet the caller.
+> loop [event]: `call`:
+  > send: call:
+    >> Answer <event>.
+> interrupt: call:
+  >> Stop.
+> close: call
+> close [result]: call
+
+---
+
+(source_file
+  (session_stmt
+    binder: (identifier)
+    profile: (identifier)
+    body: (task_body
+      template: (template_block_stmt
+        head: (template_prompt_expr
+          (text_segment)))))
+  (loop_stmt
+    binder: (identifier)
+    iterable: (inline_python_expr
+      code: (python_inline_body))
+    body: (block
+      (send_stmt
+        handle: (identifier)
+        body: (task_body
+          template: (template_block_stmt
+            head: (template_prompt_expr
+              (text_segment)
+              (input_segment
+                name: (identifier))
+              (text_segment)))))))
+  (send_stmt
+    handle: (identifier)
+    body: (task_body
+      template: (template_block_stmt
+        head: (template_prompt_expr
+          (text_segment)))))
+  (close_stmt
+    handle: (identifier))
+  (close_stmt
+    binder: (identifier)
+    handle: (identifier)))
+
+==================
+Session and close stay usable as names
+==================
+
+[session] = live
+[close] = soon
+> show: <session> <close>
+= <close()>
+
+---
+
+(source_file
+  (variable_init_stmt
+    (binding_target
+      name: (identifier))
+    rhs: (template_expr
+      (text_segment)))
+  (variable_init_stmt
+    (binding_target
+      name: (identifier))
+    rhs: (template_expr
+      (text_segment)))
+  (show_stmt
+    value: (template_expr
+      (input_segment
+        name: (identifier))
+      (input_segment
+        name: (identifier))))
+  (return_stmt
+    value: (template_expr
+      (call_segment
+        name: (identifier)))))

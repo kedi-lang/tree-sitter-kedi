@@ -78,6 +78,10 @@
         "named": true
       },
       {
+        "type": "close_stmt",
+        "named": true
+      },
+      {
         "type": "codemode_directive",
         "named": true
       },
@@ -167,6 +171,10 @@
       },
       {
         "type": "send_stmt",
+        "named": true
+      },
+      {
+        "type": "session_stmt",
         "named": true
       },
       {
@@ -268,6 +276,10 @@
         "named": true
       },
       {
+        "type": "close_stmt",
+        "named": true
+      },
+      {
         "type": "codemode_directive",
         "named": true
       },
@@ -365,6 +377,10 @@
       },
       {
         "type": "send_stmt",
+        "named": true
+      },
+      {
+        "type": "session_stmt",
         "named": true
       },
       {
@@ -1134,6 +1150,32 @@
         "types": [
           {
             "type": "capability_body",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "close_stmt",
+    "named": true,
+    "fields": {
+      "binder": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "handle": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
             "named": true
           }
         ]
@@ -3012,6 +3054,42 @@
     }
   },
   {
+    "type": "session_stmt",
+    "named": true,
+    "fields": {
+      "binder": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "task_body",
+            "named": true
+          }
+        ]
+      },
+      "profile": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "settings_body",
     "named": true,
     "fields": {},
@@ -4398,6 +4476,10 @@
     "named": false
   },
   {
+    "type": "close",
+    "named": false
+  },
+  {
     "type": "codemode",
     "named": false
   },
@@ -4560,6 +4642,10 @@
   },
   {
     "type": "send",
+    "named": false
+  },
+  {
+    "type": "session",
     "named": false
   },
   {

@@ -122,6 +122,8 @@ module.exports = grammar({
         $.task_stmt,
         $.send_stmt,
         $.await_stmt,
+        $.session_stmt,
+        $.close_stmt,
         $.task_group_stmt,
         $.variable_init_stmt,
         $.assignment_stmt,
@@ -342,6 +344,8 @@ module.exports = grammar({
         $.task_stmt,
         $.send_stmt,
         $.await_stmt,
+        $.session_stmt,
+        $.close_stmt,
         $.task_group_stmt,
         $.variable_init_stmt,
         $.assignment_stmt,
@@ -597,6 +601,22 @@ module.exports = grammar({
     await_stmt: ($) =>
       seq(
         ">", "await",
+        optional(seq("[", field("binder", $.identifier), "]")),
+        ":", field("handle", $.identifier), $._newline,
+      ),
+
+    // A realtime or text session (kedi-lang/kedi#248): `> send` and `> interrupt` give it
+    // input, `> loop` reads its events, and `> close` ends it and binds its result.
+    session_stmt: ($) =>
+      seq(
+        ">", "session", "[", field("binder", $.identifier), "]", ":",
+        field("profile", $.identifier), ":", $._newline,
+        field("body", $.task_body),
+      ),
+
+    close_stmt: ($) =>
+      seq(
+        ">", "close",
         optional(seq("[", field("binder", $.identifier), "]")),
         ":", field("handle", $.identifier), $._newline,
       ),
