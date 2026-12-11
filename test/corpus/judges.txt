@@ -1,0 +1,209 @@
+==================
+Judge with parameters, a rubric and a level threshold
+==================
+
+> judge: faithfulness(source: str):
+    > adapter: pydantic
+    > model: typesafe/jev-latest
+    > question: How faithfully does the subject summarize <source>?
+    > verdict: Rubric:
+        Unfaithful: it contradicts <source> or invents facts.
+        Partly faithful: minor details are unsupported.
+        Fully faithful
+    > threshold: Partly faithful
+
+---
+
+(source_file
+  (judge_directive
+    (identifier)
+    (param_list
+      (param
+        (identifier)
+        (type_expr
+          (type_ref
+            (identifier)))))
+    (judge_body
+      (adapter_directive
+        (adapter_plain_value))
+      (model_directive
+        (model_plain_value))
+      (question_directive
+        (system_expr
+          (text_segment)
+          (system_angle_segment)
+          (text_segment)))
+      (verdict_directive
+        (identifier)
+        (verdict_levels
+          (verdict_level
+            (verdict_level_name)
+            (system_expr
+              (text_segment)
+              (system_angle_segment)
+              (text_segment)))
+          (verdict_level
+            (verdict_level_name)
+            (system_expr
+              (text_segment)))
+          (verdict_level
+            (verdict_level_name))))
+      (threshold_directive
+        (threshold_plain_value)))))
+
+==================
+Judge without parameters, a block question and a probability
+==================
+
+> judge: no_pii:
+    > effort: low
+    > settings:
+        temperature: 0
+    > question:
+        Does the subject contain no personal data
+        under the <policy_name> policy?
+    > verdict: Probability
+    > threshold: 0.9
+
+> judge: concise():
+    > verdict: bool
+
+---
+
+(source_file
+  (judge_directive
+    (identifier)
+    (judge_body
+      (effort_directive
+        (effort_plain_value))
+      (settings_directive
+        (settings_body
+          (settings_field
+            (identifier)
+            (settings_plain_value))))
+      (question_directive
+        (system_body
+          (system_line
+            (system_expr
+              (text_segment)))
+          (system_line
+            (system_expr
+              (text_segment)
+              (system_angle_segment)
+              (text_segment)))))
+      (verdict_directive
+        (type_expr
+          (type_ref
+            (identifier))))
+      (threshold_directive
+        (threshold_plain_value))))
+  (judge_directive
+    (identifier)
+    (judge_body
+      (verdict_directive
+        (type_expr
+          (type_ref
+            (identifier)))))))
+
+==================
+Judge with a computed verdict type and threshold
+==================
+
+> judge: typed:
+    > verdict: `Annotated[float, Rubric(["low", "high"])]`
+    > threshold: `0.5`
+
+---
+
+(source_file
+  (judge_directive
+    (identifier)
+    (judge_body
+      (verdict_directive
+        (type_expr
+          (type_python
+            (python_inline_body))))
+      (threshold_directive
+        (inline_python_expr
+          (python_inline_body))))))
+
+==================
+Guards at top level, in a profile, a capability and a procedure
+==================
+
+> guards:
+    user_prompt_submit: no_pii
+    pre_tool_use: no_pii
+
+> profile: support:
+    > agent: claude
+    > guards:
+        pre_tool_use: no_secrets
+
+> capability: careful:
+    > guards:
+        user_prompt_submit: no_pii
+
+@summarize(article: str) -> str:
+    > judge: local:
+        > verdict: bool
+    > guards:
+        user_prompt_submit: local
+    = `article`
+
+---
+
+(source_file
+  (guards_directive
+    (guards_body
+      (guards_field
+        (identifier)
+        (identifier))
+      (guards_field
+        (identifier)
+        (identifier))))
+  (profile_directive
+    (identifier)
+    (profile_body
+      (agent_directive
+        (adapter_plain_value))
+      (guards_directive
+        (guards_body
+          (guards_field
+            (identifier)
+            (identifier))))))
+  (capability_directive
+    (identifier)
+    (capability_body
+      (guards_directive
+        (guards_body
+          (guards_field
+            (identifier)
+            (identifier))))))
+  (procedure_def
+    (identifier)
+    (param_list
+      (param
+        (identifier)
+        (type_expr
+          (type_ref
+            (identifier)))))
+    (type_expr
+      (type_ref
+        (identifier)))
+    (block
+      (judge_directive
+        (identifier)
+        (judge_body
+          (verdict_directive
+            (type_expr
+              (type_ref
+                (identifier))))))
+      (guards_directive
+        (guards_body
+          (guards_field
+            (identifier)
+            (identifier))))
+      (return_stmt
+        (inline_python_expr
+          (python_inline_body))))))

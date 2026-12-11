@@ -1,0 +1,14 @@
+> judge: no_pii:
+  #      ^ function
+  > verdict: Rubric:
+  #          ^ type
+    Leaks personal data
+    # <- constant
+    No personal data
+  > threshold: No personal data
+  #            ^ constant
+
+> guards:
+  pre_tool_use: no_pii
+  # <- property
+  #             ^ function.call

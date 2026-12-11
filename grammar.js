@@ -107,6 +107,7 @@ module.exports = grammar({
         $.retries_directive,
         $.approval_directive,
         $.hooks_directive,
+        $.guards_directive,
         $.history_directive,
         $.skills_directive,
         $.codemode_directive,
@@ -117,6 +118,7 @@ module.exports = grammar({
         $.settings_directive,
         $.artifacts_directive,
         $.profile_directive,
+        $.judge_directive,
         $.capability_directive,
         $.use_directive,
         $.task_stmt,
@@ -330,6 +332,7 @@ module.exports = grammar({
         $.retries_directive,
         $.approval_directive,
         $.hooks_directive,
+        $.guards_directive,
         $.history_directive,
         $.skills_directive,
         $.codemode_directive,
@@ -340,6 +343,7 @@ module.exports = grammar({
         $.settings_directive,
         $.artifacts_directive,
         $.profile_directive,
+        $.judge_directive,
         $.use_directive,
         $.task_stmt,
         $.send_stmt,
@@ -1400,8 +1404,87 @@ module.exports = grammar({
     profile_body: ($) =>
       seq(
         $._indent,
-        repeat1(choice($.profile_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.retries_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $._newline)),
+        repeat1(choice($.profile_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.retries_directive, $.approval_directive, $.hooks_directive, $.guards_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $._newline)),
         $._dedent,
+      ),
+
+    // A judge (kedi-lang/kedi#239): one typed model request that rates a subject.
+    //
+    //   > judge: faithfulness(source: str):
+    //       > model: typesafe/jev-latest
+    //       > question: How faithfully does the subject summarize <source>?
+    //       > verdict: Rubric:
+    //           Unfaithful: it contradicts the source.
+    //           Fully faithful: every claim is supported.
+    //       > threshold: Fully faithful
+    judge_directive: ($) =>
+      seq(
+        ">", "judge", ":", field("name", $.identifier),
+        optional(seq("(", optional(field("params", $.param_list)), ")")),
+        ":", $._newline,
+        field("body", $.judge_body),
+      ),
+
+    judge_body: ($) =>
+      seq(
+        $._indent,
+        repeat1(choice(
+          $.adapter_directive, $.model_directive, $.effort_directive, $.settings_directive,
+          $.question_directive, $.verdict_directive, $.threshold_directive, $._newline,
+        )),
+        $._dedent,
+      ),
+
+    // The question the verdict answers: template text, like `> instructions:`.
+    question_directive: ($) =>
+      choice(
+        seq(">", "question", ":", optional(/[ \t]+/), field("head", $.system_expr), $._newline),
+        seq(">", "question", ":", $._newline, field("body", $.system_body)),
+      ),
+
+    // `> verdict: bool`, a type, or a rubric whose levels follow, worst first.
+    verdict_directive: ($) =>
+      choice(
+        seq(">", "verdict", ":", field("type", $.type_expr), $._newline),
+        seq(
+          ">", "verdict", ":", field("scale", $.identifier), ":", $._newline,
+          field("body", $.verdict_levels),
+        ),
+      ),
+
+    verdict_levels: ($) =>
+      seq($._indent, repeat1(choice($.verdict_level, $._newline)), $._dedent),
+
+    // `Name: description`; the name ends at the first colon.
+    verdict_level: ($) =>
+      seq(
+        field("name", $.verdict_level_name),
+        optional(seq(":", optional(/[ \t]+/), field("description", $.system_expr))),
+        $._newline,
+      ),
+
+    verdict_level_name: (_) => token(/[^ \t\r\n:#`<>\[\]][^\r\n:#`<>\[\]]*/),
+
+    threshold_directive: ($) =>
+      seq(
+        ">", "threshold", ":", optional(/[ \t]+/),
+        field("value", choice($.inline_python_expr, alias($._threshold_plain_value, $.threshold_plain_value))),
+        $._newline,
+      ),
+
+    _threshold_plain_value: (_) => token(/[^\r\n`#]+/),
+
+    // Judges that guard a boundary, keyed by hook event; they run after its hooks.
+    guards_directive: ($) =>
+      seq(">", "guards", ":", $._newline, field("body", $.guards_body)),
+
+    guards_body: ($) =>
+      seq($._indent, repeat1(choice($.guards_field, $._newline)), $._dedent),
+
+    guards_field: ($) =>
+      seq(
+        field("name", $.identifier), ":", optional(/[ \t]+/),
+        field("value", $.identifier), $._newline,
       ),
 
     capability_directive: ($) =>
@@ -1413,7 +1496,7 @@ module.exports = grammar({
     capability_body: ($) =>
       seq(
         $._indent,
-        repeat1(choice($.capability_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.retries_directive, $.approval_directive, $.hooks_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $.defer_directive, $._newline)),
+        repeat1(choice($.capability_if_stmt, $.agent_directive, $.adapter_directive, $.model_directive, $.fallback_directive, $.effort_directive, $.retries_directive, $.approval_directive, $.hooks_directive, $.guards_directive, $.history_directive, $.skills_directive, $.codemode_directive, $.requires_directive, $.budget_directive, $.system_directive, $.mcp_directive, $.settings_directive, $.artifacts_directive, $.output_directive, $.subagent_directive, $.max_agents_directive, $.workflow_directive, $.use_directive, $.defer_directive, $._newline)),
         $._dedent,
       ),
 

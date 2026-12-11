@@ -106,6 +106,10 @@
         "named": true
       },
       {
+        "type": "guards_directive",
+        "named": true
+      },
+      {
         "type": "history_directive",
         "named": true
       },
@@ -115,6 +119,10 @@
       },
       {
         "type": "if_stmt",
+        "named": true
+      },
+      {
+        "type": "judge_directive",
         "named": true
       },
       {
@@ -304,6 +312,10 @@
         "named": true
       },
       {
+        "type": "guards_directive",
+        "named": true
+      },
+      {
         "type": "history_directive",
         "named": true
       },
@@ -313,6 +325,10 @@
       },
       {
         "type": "if_stmt",
+        "named": true
+      },
+      {
+        "type": "judge_directive",
         "named": true
       },
       {
@@ -1036,6 +1052,10 @@
           "named": true
         },
         {
+          "type": "guards_directive",
+          "named": true
+        },
+        {
           "type": "history_directive",
           "named": true
         },
@@ -1675,6 +1695,63 @@
     }
   },
   {
+    "type": "guards_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "guards_field",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "guards_directive",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "guards_body",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "guards_field",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "history_body",
     "named": true,
     "fields": {},
@@ -1886,6 +1963,81 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "judge_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "adapter_directive",
+          "named": true
+        },
+        {
+          "type": "effort_directive",
+          "named": true
+        },
+        {
+          "type": "model_directive",
+          "named": true
+        },
+        {
+          "type": "question_directive",
+          "named": true
+        },
+        {
+          "type": "settings_directive",
+          "named": true
+        },
+        {
+          "type": "threshold_directive",
+          "named": true
+        },
+        {
+          "type": "verdict_directive",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "judge_directive",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "judge_body",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "params": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "param_list",
             "named": true
           }
         ]
@@ -2666,6 +2818,10 @@
           "named": true
         },
         {
+          "type": "guards_directive",
+          "named": true
+        },
+        {
           "type": "history_directive",
           "named": true
         },
@@ -2824,6 +2980,32 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "question_directive",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "system_body",
+            "named": true
+          }
+        ]
+      },
+      "head": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "system_expr",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -3690,6 +3872,31 @@
     "fields": {}
   },
   {
+    "type": "threshold_directive",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "inline_python_expr",
+            "named": true
+          },
+          {
+            "type": "threshold_plain_value",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "threshold_plain_value",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "tool_body",
     "named": true,
     "fields": {},
@@ -4229,6 +4436,83 @@
     }
   },
   {
+    "type": "verdict_directive",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "verdict_levels",
+            "named": true
+          }
+        ]
+      },
+      "scale": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_expr",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "verdict_level",
+    "named": true,
+    "fields": {
+      "description": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "system_expr",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "verdict_level_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "verdict_levels",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "verdict_level",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "workflow_body",
     "named": true,
     "fields": {},
@@ -4524,6 +4808,10 @@
     "named": false
   },
   {
+    "type": "guards",
+    "named": false
+  },
+  {
     "type": "history",
     "named": false
   },
@@ -4549,6 +4837,10 @@
   },
   {
     "type": "interrupt",
+    "named": false
+  },
+  {
+    "type": "judge",
     "named": false
   },
   {
@@ -4629,6 +4921,10 @@
     "named": true
   },
   {
+    "type": "question",
+    "named": false
+  },
+  {
     "type": "requires",
     "named": false
   },
@@ -4677,6 +4973,10 @@
     "named": false
   },
   {
+    "type": "threshold",
+    "named": false
+  },
+  {
     "type": "tool",
     "named": false
   },
@@ -4710,6 +5010,14 @@
   },
   {
     "type": "validation_keyword",
+    "named": true
+  },
+  {
+    "type": "verdict",
+    "named": false
+  },
+  {
+    "type": "verdict_level_name",
     "named": true
   },
   {
