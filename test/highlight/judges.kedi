@@ -1,11 +1,8 @@
 > judge: no_pii:
   #      ^ function
-  > verdict: Rubric:
+  > verdict: bool
   #          ^ type
-    Leaks personal data
-    # <- constant
-    No personal data
-  > threshold: No personal data
+  > threshold: 0.9
   #            ^ constant
 
 > guards:

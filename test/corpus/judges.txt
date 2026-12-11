@@ -1,16 +1,12 @@
 ==================
-Judge with parameters, a rubric and a level threshold
+Judge with parameters and a rubric
 ==================
 
 > judge: faithfulness(source: str):
     > adapter: pydantic
     > model: typesafe/jev-latest
     > question: How faithfully does the subject summarize <source>?
-    > verdict: Rubric:
-        Unfaithful: it contradicts <source> or invents facts.
-        Partly faithful: minor details are unsupported.
-        Fully faithful
-    > threshold: Partly faithful
+    > verdict: `Rubric(["Unfaithful", "Partly faithful", "Fully faithful"])`
 
 ---
 
@@ -34,22 +30,9 @@ Judge with parameters, a rubric and a level threshold
           (system_angle_segment)
           (text_segment)))
       (verdict_directive
-        (identifier)
-        (verdict_levels
-          (verdict_level
-            (verdict_level_name)
-            (system_expr
-              (text_segment)
-              (system_angle_segment)
-              (text_segment)))
-          (verdict_level
-            (verdict_level_name)
-            (system_expr
-              (text_segment)))
-          (verdict_level
-            (verdict_level_name))))
-      (threshold_directive
-        (threshold_plain_value)))))
+        (type_expr
+          (type_python
+            (python_inline_body)))))))
 
 ==================
 Judge without parameters, a block question and a probability
@@ -110,7 +93,7 @@ Judge with a computed verdict type and threshold
 ==================
 
 > judge: typed:
-    > verdict: `Annotated[float, Rubric(["low", "high"])]`
+    > verdict: `Annotated[float, Field(ge=0, le=1)]`
     > threshold: `0.5`
 
 ---

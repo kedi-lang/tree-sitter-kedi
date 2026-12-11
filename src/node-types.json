@@ -4439,29 +4439,9 @@
     "type": "verdict_directive",
     "named": true,
     "fields": {
-      "body": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "verdict_levels",
-            "named": true
-          }
-        ]
-      },
-      "scale": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
       "type": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "type_expr",
@@ -4469,47 +4449,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "verdict_level",
-    "named": true,
-    "fields": {
-      "description": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "system_expr",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "verdict_level_name",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "verdict_levels",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "verdict_level",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -5015,10 +4954,6 @@
   {
     "type": "verdict",
     "named": false
-  },
-  {
-    "type": "verdict_level_name",
-    "named": true
   },
   {
     "type": "workflow",

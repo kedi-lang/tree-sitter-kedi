@@ -1413,10 +1413,7 @@ module.exports = grammar({
     //   > judge: faithfulness(source: str):
     //       > model: typesafe/jev-latest
     //       > question: How faithfully does the subject summarize <source>?
-    //       > verdict: Rubric:
-    //           Unfaithful: it contradicts the source.
-    //           Fully faithful: every claim is supported.
-    //       > threshold: Fully faithful
+    //       > verdict: `Rubric(["Unfaithful", "Partly faithful", "Fully faithful"])`
     judge_directive: ($) =>
       seq(
         ">", "judge", ":", field("name", $.identifier),
@@ -1442,28 +1439,9 @@ module.exports = grammar({
         seq(">", "question", ":", $._newline, field("body", $.system_body)),
       ),
 
-    // `> verdict: bool`, a type, or a rubric whose levels follow, worst first.
+    // `> verdict: bool`, `Probability`, or a backtick type or `Rubric([...])`.
     verdict_directive: ($) =>
-      choice(
-        seq(">", "verdict", ":", field("type", $.type_expr), $._newline),
-        seq(
-          ">", "verdict", ":", field("scale", $.identifier), ":", $._newline,
-          field("body", $.verdict_levels),
-        ),
-      ),
-
-    verdict_levels: ($) =>
-      seq($._indent, repeat1(choice($.verdict_level, $._newline)), $._dedent),
-
-    // `Name: description`; the name ends at the first colon.
-    verdict_level: ($) =>
-      seq(
-        field("name", $.verdict_level_name),
-        optional(seq(":", optional(/[ \t]+/), field("description", $.system_expr))),
-        $._newline,
-      ),
-
-    verdict_level_name: (_) => token(/[^ \t\r\n:#`<>\[\]][^\r\n:#`<>\[\]]*/),
+      seq(">", "verdict", ":", field("type", $.type_expr), $._newline),
 
     threshold_directive: ($) =>
       seq(
